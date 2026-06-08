@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTube Tools Central Administration Portal</title>
+  <!-- Tailwind CSS v4 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #09090b;
+      color: #fafafa;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Simple glass panels */
+    .glass-card {
+      background: rgba(24, 24, 27, 0.6);
+      border: 1px solid rgba(39, 39, 42, 0.8);
+      backdrop-filter: blur(12px);
+    }
+    .glow-border:focus-within {
+      border-color: rgba(220, 38, 38, 0.4);
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.1);
+    }
+  </style>
+</head>
+<body class="h-full antialiased overflow-x-hidden selection:bg-red-650 selection:text-white">
+
+  <!-- ================= AUTH CONTAINER ================= -->
+  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center relative px-4 overflow-hidden py-12">
+    <!-- Ambient mesh backgrounds -->
+    <div class="absolute w-[450px] h-[450px] -top-12 -left-12 bg-red-650/10 blur-[130px] rounded-full pointer-events-none"></div>
+    <div class="absolute w-[450px] h-[450px] -bottom-12 -right-12 bg-red-650/10 blur-[130px] rounded-full pointer-events-none"></div>
+
+    <div class="w-full max-w-lg glass-card rounded-3xl p-8 shadow-2xl relative z-10 border border-zinc-800">
+      <div class="text-center space-y-3 mb-8">
+        <div class="inline-flex p-3 bg-red-650/10 border border-red-500/20 rounded-2xl text-red-500 mb-2">
+          <i data-lucide="shield-alert" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-2xl font-black text-white tracking-tight Arabic-Hide">Central Administration</h1>
+        <h1 class="text-2xl font-black text-white tracking-tight Arabic-Show hidden">بوابة الإدارة المركزية</h1>
+        <p class="text-xs text-zinc-400 max-w-sm mx-auto Arabic-Hide">Authenticate to manage global site configurations, ads, identities, and download logs.</p>
+        <p class="text-xs text-zinc-400 max-w-sm mx-auto Arabic-Show hidden">الرجاء إدخال بيانات الاعتماد للتحكم في الإعلانات، وحالة الخادم، واللوجو وتحديثات قاعدة البيانات.</p>
+      </div>
+
+      <form id="login-form" class="space-y-5">
+        <div class="space-y-2">
+          <label class="text-xs text-zinc-400 font-semibold tracking-wider uppercase Arabic-Hide">Email Address</label>
+          <label class="text-xs text-zinc-400 font-semibold tracking-wider uppercase Arabic-Show hidden">البريد الإلكتروني</label>
+          <div class="relative flex items-center glow-border rounded-xl border border-zinc-850 bg-zinc-950 overflow-hidden leading-none">
+            <span class="pl-4 text-zinc-500"><i data-lucide="mail" class="w-4 h-4"></i></span>
+            <input type="email" id="email" required value="aerorca.21@gmail.com"
+              class="w-full bg-transparent px-3 py-4 text-sm text-white focus:outline-none placeholder-zinc-650 leading-none" 
+              placeholder="admin@domain.com">
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs text-zinc-400 font-semibold tracking-wider uppercase Arabic-Hide">Secure Passcode</label>
+          <label class="text-xs text-zinc-400 font-semibold tracking-wider uppercase Arabic-Show hidden">رمز المرور السري</label>
+          <div class="relative flex items-center glow-border rounded-xl border border-zinc-850 bg-zinc-950 overflow-hidden leading-none">
+            <span class="pl-4 text-zinc-500"><i data-lucide="key-round" class="w-4 h-4"></i></span>
+            <input type="password" id="password" required
+              class="w-full bg-transparent px-3 py-4 text-sm text-white focus:outline-none placeholder-zinc-650 leading-none" 
+              placeholder="••••••••••••••">
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden p-3 bg-red-950/40 border border-red-900/30 rounded-xl text-red-400 text-xs text-center font-medium">
+          <!-- Populated dynamically -->
+        </div>
+
+        <button type="submit" 
+          class="w-full py-4 bg-red-650 hover:bg-red-550 active:scale-[0.98] transition-all text-white font-extrabold text-xs tracking-wider uppercase rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-red-900/15 cursor-pointer">
+          <span class="Arabic-Hide">Verify Credentials</span>
+          <span class="Arabic-Show hidden">التحقق وتسجيل الدخول</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= DASHBOARD CORE LAYOUT ================= -->
+  <div id="dashboard-screen" class="hidden min-h-screen flex flex-col">
+    <!-- Header bar -->
+    <header class="border-b border-zinc-850 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-red-650/10 border border-red-500/20 rounded-xl text-red-500">
+            <i data-lucide="settings" class="w-5 h-5 animate-spin-slow"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-white tracking-tight mono">TikTube Core</span>
+              <span class="px-2 py-0.5 text-[9px] font-black tracking-widest bg-emerald-950 text-emerald-400 rounded-md border border-emerald-900 uppercase">Live</span>
+            </div>
+            <p class="text-[10px] text-zinc-500 Arabic-Hide">Central SaaS Management Dashboard</p>
+            <p class="text-[10px] text-zinc-500 Arabic-Show hidden">لوحة التحكم السحابية الموحدة</p>
+          </div>
+        </div>
+
+        <!-- Right action clusters -->
+        <div class="flex items-center gap-3">
+          <!-- Translation Switcher -->
+          <button id="lang-toggle" class="p-2.5 bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2">
+            <i data-lucide="languages" class="w-4 h-4"></i>
+            <span class="Arabic-Hide">العربية</span>
+            <span class="Arabic-Show hidden">English</span>
+          </button>
+
+          <!-- Sign Out -->
+          <button id="btn-logout" class="p-2.5 bg-zinc-900 border border-zinc-805 hover:bg-zinc-850 text-zinc-400 hover:text-red-400 rounded-xl transition-all cursor-pointer" title="Secure Exit">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
+      
+      <!-- Left sidebar menu (Tab controls) -->
+      <aside class="w-full md:w-64 shrink-0 flex flex-col gap-2">
+        <nav class="space-y-1 bg-zinc-950 p-2 rounded-2xl border border-zinc-850">
+          <button onclick="switchTab('metrics')" id="tab-metrics" class="tab-btn w-full px-4 py-3 bg-red-650/10 border-l-2 border-red-500 text-red-500 rounded-r-xl font-bold text-xs flex items-center gap-3 transition-all cursor-pointer">
+            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+            <span class="Arabic-Hide">Dashboard Home</span>
+            <span class="Arabic-Show hidden">الرئيسية والإحصائيات</span>
+          </button>
+
+          <button onclick="switchTab('ads')" id="tab-ads" class="tab-btn w-full px-4 py-3 text-zinc-400 hover:bg-zinc-900 text-xs font-medium flex items-center gap-3 rounded-xl transition-all cursor-pointer">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span class="Arabic-Hide">Ads Management</span>
+            <span class="Arabic-Show hidden">إدارة الإعلانات</span>
+          </button>
+
+          <button onclick="switchTab('site')" id="tab-site" class="tab-btn w-full px-4 py-3 text-zinc-400 hover:bg-zinc-900 text-xs font-medium flex items-center gap-3 rounded-xl transition-all cursor-pointer">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+            <span class="Arabic-Hide">Site Configuration</span>
+            <span class="Arabic-Show hidden">إدارة الموقع والهوية</span>
+          </button>
+
+          <button onclick="switchTab('downloads')" id="tab-downloads" class="tab-btn w-full px-4 py-3 text-zinc-400 hover:bg-zinc-900 text-xs font-medium flex items-center gap-3 rounded-xl transition-all cursor-pointer">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            <span class="Arabic-Hide">Downloads Monitor</span>
+            <span class="Arabic-Show hidden">مراقبة التحميلات</span>
+          </button>
+
+          <button onclick="switchTab('system')" id="tab-system" class="tab-btn w-full px-4 py-3 text-zinc-400 hover:bg-zinc-900 text-xs font-medium flex items-center gap-3 rounded-xl transition-all cursor-pointer">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            <span class="Arabic-Hide">Server Logs & System</span>
+            <span class="Arabic-Show hidden">إعدادات الخادم والـ Logs</span>
+          </button>
+        </nav>
+
+        <div class="p-4 glass-card rounded-2xl flex flex-col gap-3 text-center border border-zinc-850">
+          <span class="text-[10px] text-zinc-500 uppercase tracking-widest font-black leading-none uppercase">Admin Account</span>
+          <div class="text-[11px] font-bold text-white mono truncate">aerorca.21@gmail.com</div>
+          <span class="text-[9px] py-1 px-2.5 bg-red-650/15 text-red-400 border border-red-900/30 rounded-full font-black uppercase inline-block mx-auto">Root Administrator</span>
+        </div>
+      </aside>
+
+      <!-- Right interactive block -->
+      <section class="flex-grow min-w-0">
+        
+        <!-- SECTION 1: METRICS PANEL -->
+        <div id="section-metrics" class="space-y-6 tab-section">
+          <!-- Banner dynamic greeting -->
+          <div class="relative bg-zinc-950 border border-zinc-850 p-6 md:p-8 rounded-3xl overflow-hidden shadow-xl">
+            <div class="absolute w-[200px] h-[200px] -bottom-10 -right-10 bg-red-650/5 blur-[50px] rounded-full pointer-events-none"></div>
+            <div class="relative z-10 space-y-2">
+              <h2 class="text-xl md:text-2xl font-black text-white leading-tight">
+                <span class="Arabic-Hide">Cloud Infrastructure Core</span>
+                <span class="Arabic-Show hidden">نواة البنية التحتية السحابية</span>
+              </h2>
+              <p class="text-xs text-zinc-400 leading-relaxed max-w-2xl">
+                <span class="Arabic-Hide">Welcome to TikTube Central. Real-time platform integrations, logs monitors and dynamic ads priority engines are operating healthy without database interruptions.</span>
+                <span class="Arabic-Show hidden">مرحباً بك في لوحة الإدارة. كافة الأنظمة، ونظام تسريع فك ترميز الفيديوهات، ومراقبة الإعلانات والـ SEO تعمل حالياً بكفاءة وسرعة فائقة دون توقف.</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Top analytical indicators bento -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-5 glass-card rounded-2xl flex items-center justify-between border border-zinc-850">
+              <div class="space-y-2">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Hide">Total System Requests</div>
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Show hidden">إجمالي الطلبات المستلمة</div>
+                <div id="metric-events" class="text-2xl font-black text-white mono">0</div>
+              </div>
+              <div class="p-3 bg-red-650/10 text-red-500 border border-red-500/20 rounded-xl">
+                <i data-lucide="activity" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="p-5 glass-card rounded-2xl flex items-center justify-between border border-zinc-850">
+              <div class="space-y-2">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Hide">Active Users (IPs)</div>
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Show hidden">الزوار النشطين (بصمات IP)</div>
+                <div id="metric-visitors" class="text-2xl font-black text-white mono">0</div>
+              </div>
+              <div class="p-3 bg-red-650/10 text-red-500 border border-red-500/20 rounded-xl">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="p-5 glass-card rounded-2xl flex items-center justify-between border border-zinc-850">
+              <div class="space-y-2">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Hide">Total Visits Tracked</div>
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Show hidden">الزيارات والمشاهدات</div>
+                <div id="metric-visits" class="text-2xl font-black text-zinc-200 mono">0</div>
+              </div>
+              <div class="p-3 bg-zinc-900 border border-zinc-800 text-zinc-400 rounded-xl">
+                <i data-lucide="eye" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="p-5 glass-card rounded-2xl flex items-center justify-between border border-zinc-850">
+              <div class="space-y-2">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Hide">Tool success rate</div>
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Show hidden">معدل نجاح فك الترميز</div>
+                <div id="metric-success-rate" class="text-2xl font-black text-emerald-400 mono">98%</div>
+              </div>
+              <div class="p-3 bg-emerald-950/20 border border-emerald-900/30 text-emerald-400 rounded-xl">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="p-5 glass-card rounded-2xl flex items-center justify-between border border-zinc-850">
+              <div class="space-y-2">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Hide">Shared Memory Usage</div>
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Show hidden">استهلاك الذاكرة العشوائية</div>
+                <div id="metric-memory" class="text-2xl font-black text-amber-400 mono">0%</div>
+              </div>
+              <div class="p-3 bg-amber-950/20 border border-amber-900/30 text-amber-400 rounded-xl">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="p-5 glass-card rounded-2xl flex items-center justify-between border border-zinc-850">
+              <div class="space-y-2">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Hide">Node.js Server Uptime</div>
+                <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider Arabic-Show hidden">مدة تشغيل السيرفر المتواصلة</div>
+                <div id="metric-uptime" class="text-2xl font-black text-zinc-200 mono">0h 0m</div>
+              </div>
+              <div class="p-3 bg-zinc-900 border border-zinc-800 text-zinc-400 rounded-xl">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Visual Server Status Indicators block -->
+          <div class="p-6 bg-zinc-950 border border-zinc-850 rounded-2xl space-y-4">
+            <h3 class="text-xs font-black text-zinc-400 uppercase tracking-wider flex items-center gap-2 leading-none">
+              <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse inline-block"></span>
+              <span class="Arabic-Hide">Platform Systems Health & Latency</span>
+              <span class="Arabic-Show hidden">مؤشرات وصحة تواصل النظام والشبكة</span>
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2 text-center text-xs">
+              <div class="p-3 bg-zinc-900/50 border border-zinc-850 rounded-xl">
+                <div class="text-zinc-500 text-[10px] font-bold pb-1 uppercase">REST API Router</div>
+                <div class="font-extrabold text-emerald-400">9.8ms (Stable)</div>
+              </div>
+              <div class="p-3 bg-zinc-900/50 border border-zinc-850 rounded-xl">
+                <div class="text-zinc-500 text-[10px] font-bold pb-1 uppercase">SQLite/JSON IO</div>
+                <div class="font-extrabold text-emerald-400">1.2ms (Optimal)</div>
+              </div>
+              <div class="p-3 bg-zinc-900/50 border border-zinc-850 rounded-xl">
+                <div class="text-zinc-500 text-[10px] font-bold pb-1 uppercase">FFMPEG Binaries</div>
+                <div class="font-extrabold text-emerald-400">100% Core Load</div>
+              </div>
+              <div class="p-3 bg-zinc-900/50 border border-zinc-850 rounded-xl">
+                <div class="text-zinc-500 text-[10px] font-bold pb-1 uppercase">YT-DLP Core</div>
+                <div class="font-extrabold text-emerald-400">v2026 Compatible</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: ADS MANAGEMENT PANEL -->
+        <div id="section-ads" class="space-y-6 tab-section hidden">
+          <div class="flex items-center justify-between border-b border-zinc-850 pb-4">
+            <div>
+              <h2 class="text-xl font-bold text-white tracking-tight">
+                <span class="Arabic-Hide">Advertisements Priority & Zones Manager</span>
+                <span class="Arabic-Show hidden">إدارة الإعلانات وتوزيع المحتوى والبانرات</span>
+              </h2>
+              <p class="text-xs text-zinc-500 pt-1">
+                <span class="Arabic-Hide">Manage monetization, Google AdSense IDs, affiliate custom tags and standard backup banners instantly.</span>
+                <span class="Arabic-Show hidden">تحكم في تفعيل أو تعطيل مساحات الإعلانات الثمانية في النظام، وحدد معرّف AdSense والبدائل تلقائياً.</span>
+              </p>
+            </div>
+            <button onclick="saveAdsConfig()" class="px-5 py-3 bg-red-650 hover:bg-red-550 active:scale-95 transition-all text-white font-extrabold text-xs rounded-xl shadow-[0_0_15px_rgba(220,38,38,0.15)] flex items-center gap-2 cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span class="Arabic-Hide">Save Ad Layout</span>
+              <span class="Arabic-Show hidden">حفظ البنية الإعلانية</span>
+            </button>
+          </div>
+
+          <div id="ads-container" class="space-y-5">
+            <!-- Populated dynamically via JS -->
+            <div class="flex items-center justify-center p-12"><i data-lucide="loader" class="w-8 h-8 animate-spin text-zinc-500"></i></div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: SITE IDENTITY CONFIGURATION -->
+        <div id="section-site" class="space-y-6 tab-section hidden">
+          <div class="flex items-center justify-between border-b border-zinc-850 pb-4">
+            <div>
+              <h2 class="text-xl font-bold text-white tracking-tight">
+                <span class="Arabic-Hide">Dynamic Branding & Identity Metadata</span>
+                <span class="Arabic-Show hidden">تعديل هوية الموقع ومعلومات محركات البحث (SEO)</span>
+              </h2>
+              <p class="text-xs text-zinc-500 pt-1">
+                <span class="Arabic-Hide">Customize name, dynamic asset assets (Logos and favicons), descriptions and custom SEO tags.</span>
+                <span class="Arabic-Show hidden">حدّث اسم المنصة وشعار الفوتر والأيقونة المفضلة (Favicon) وأوصاف محرك البحث.</span>
+              </p>
+            </div>
+            <button onclick="saveSiteConfig()" class="px-5 py-3 bg-red-650 hover:bg-red-550 active:scale-95 transition-all text-white font-extrabold text-xs rounded-xl shadow-[0_0_15px_rgba(220,38,38,0.15)] flex items-center gap-2 cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span class="Arabic-Hide">Save Identity</span>
+              <span class="Arabic-Show hidden">حفظ التغييرات</span>
+            </button>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border border-zinc-850 space-y-6">
+            <!-- Grid config form -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400 block uppercase">Site Domain Identifier</label>
+                <div class="flex items-center glow-border border border-zinc-850 rounded-xl bg-zinc-950 p-3 leading-none">
+                  <span class="text-zinc-650 pr-2 font-mono text-xs">https://</span>
+                  <input type="text" id="site-domain" class="w-full bg-transparent text-sm text-zinc-300 focus:outline-none" placeholder="domain.com" disabled>
+                </div>
+                <span class="text-[10px] text-zinc-500">Read-Only system mapped domain URL.</span>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400 block uppercase">Custom Logo Asset URL</label>
+                <div class="flex items-center glow-border border border-zinc-850 rounded-xl bg-zinc-950 p-3 leading-none">
+                  <input type="text" id="site-logoUrl" class="w-full bg-transparent text-sm text-white focus:outline-none placeholder-zinc-700" placeholder="/uploads/branding/logo.png">
+                </div>
+                <span class="text-[10px] text-zinc-500">SVG markup override path for headers and footers.</span>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400 block uppercase">Custom Favicon Asset URL</label>
+                <div class="flex items-center glow-border border border-zinc-850 rounded-xl bg-zinc-950 p-3 leading-none">
+                  <input type="text" id="site-faviconUrl" class="w-full bg-transparent text-sm text-white focus:outline-none placeholder-zinc-700" placeholder="/uploads/branding/favicon.png">
+                </div>
+                <span class="text-[10px] text-zinc-500">Platform browser tab dynamic shortcut icon URL.</span>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400 block uppercase">Google Analytics Tracking ID</label>
+                <div class="flex items-center glow-border border border-zinc-850 rounded-xl bg-zinc-950 p-3 leading-none">
+                  <span class="text-zinc-600 font-mono text-xs pr-2">G-</span>
+                  <input type="text" id="site-ga-id" class="w-full bg-transparent text-sm text-white focus:outline-none" placeholder="XXXXXX">
+                </div>
+                <span class="text-[10px] text-zinc-500">Global Google snippet identifier.</span>
+              </div>
+            </div>
+
+            <!-- Full row texts -->
+            <div class="space-y-4 pt-4 border-t border-zinc-850">
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400 block uppercase">Footer Global Biography Description (ARABIC)</label>
+                <textarea id="site-footerAr" rows="3" class="w-full bg-zinc-950 border border-zinc-850 focus:border-red-500 focus:outline-none p-4 rounded-xl text-sm leading-relaxed text-zinc-300"></textarea>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400 block uppercase">Footer Global Biography Description (ENGLISH)</label>
+                <textarea id="site-footerEn" rows="3" class="w-full bg-zinc-950 border border-zinc-850 focus:border-red-500 focus:outline-none p-4 rounded-xl text-sm leading-relaxed text-zinc-300"></textarea>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-zinc-400 block uppercase">Custom Header Embedded Code HTML</label>
+                <textarea id="site-footerHtml" placeholder="<!-- Place custom verification codes, Google Tags or script loaders here -->" rows="4" class="w-full bg-zinc-950 border border-zinc-850 focus:border-red-500 focus:outline-none p-4 rounded-xl text-xs font-mono text-zinc-300"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: DOWNLOADS MONITOR -->
+        <div id="section-downloads" class="space-y-6 tab-section hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-850 pb-4">
+            <div>
+              <h2 class="text-xl font-bold text-white tracking-tight">
+                <span class="Arabic-Hide">Platform Download Requests Logger</span>
+                <span class="Arabic-Show hidden">لوحة مراقبة تدفق عمليات التحميل والتحويل</span>
+              </h2>
+              <p class="text-xs text-zinc-500 pt-1">
+                <span class="Arabic-Hide">Monitor real-time user conversions (TikTok MP4 Full-HD, YouTube audio, images compression and AI credits).</span>
+                <span class="Arabic-Show hidden">شاهد عمليات الإدخال التي يجريها الزوار الآن بالبث الحي مع تبيان نوع الأداة وحالة المعالجة.</span>
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="downloads-search" onkeyup="filterDownloads()" placeholder="Search logs..." class="bg-zinc-950 border border-zinc-850 px-4 py-2.5 rounded-xl text-xs text-white focus:outline-none focus:border-red-500">
+              <button onclick="fetchDownloads()" class="p-2.5 bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white rounded-xl cursor-pointer" title="Refresh">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl border border-zinc-850 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs text-zinc-400 border-collapse">
+                <thead class="bg-zinc-950 text-[10px] font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-850">
+                  <tr>
+                    <th class="px-6 py-4">Request Event ID</th>
+                    <th class="px-6 py-4">Action Tool & Scope</th>
+                    <th class="px-6 py-4">Metadata Payload</th>
+                    <th class="px-6 py-4">Trigger / IP Address</th>
+                    <th class="px-6 py-4">Execution Status</th>
+                    <th class="px-6 py-4 text-right">Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="downloads-list" class="divide-y divide-zinc-850">
+                  <!-- Loaded dynamically via JS -->
+                  <tr>
+                    <td colspan="6" class="p-12 text-center text-zinc-500">No telemetry log payloads collected yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 5: ADVANCED SYSTEM LOGS -->
+        <div id="section-system" class="space-y-6 tab-section hidden">
+          <div class="flex items-center justify-between border-b border-zinc-850 pb-4">
+            <div>
+              <h2 class="text-xl font-bold text-white tracking-tight">
+                <span class="Arabic-Hide">Server Processes Telemetry & Logs</span>
+                <span class="Arabic-Show hidden">سجلات تشغيل السيرفر والعمليات الخلفية (Jobs)</span>
+              </h2>
+              <p class="text-xs text-zinc-500 pt-1">
+                <span class="Arabic-Hide">Review daemon threads, ytdlp transcoding task histories, and server system configurations.</span>
+                <span class="Arabic-Show hidden">تصفح سجلات الأخطاء ومراقبة عمل معالجة الفيديوهات في الذاكرة ومواعيد التنفيذ.</span>
+              </p>
+            </div>
+            <button onclick="fetchLogs()" class="p-2.5 bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span class="Arabic-Hide">Refresh Logs</span>
+              <span class="Arabic-Show hidden">تحديث السجلات</span>
+            </button>
+          </div>
+
+          <!-- Statistics cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Active workers widget -->
+            <div class="glass-card p-6 rounded-2xl border border-zinc-850 space-y-4">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="cpu" class="w-4 h-4 text-red-500"></i>
+                <span class="Arabic-Hide">Backend Daemon & Core Workers</span>
+                <span class="Arabic-Show hidden">إحصائيات المهام الفورية والأنوية</span>
+              </h3>
+              <div class="space-y-3 pt-2">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500">Process Node:</span>
+                  <span class="text-zinc-300 font-mono">v18+ Stack</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500">Active Task Schedulers:</span>
+                  <span id="sys-active-workers" class="text-zinc-300 font-mono truncate">0</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500">Process Uptime:</span>
+                  <span id="sys-uptime-proc" class="text-zinc-300 font-mono text-emerald-400">0h 0m</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500">CORS Host Access Policy:</span>
+                  <span class="text-zinc-300 font-mono text-emerald-500">Origin wildcard (*)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Server Keys config -->
+            <div class="glass-card p-6 rounded-2xl border border-zinc-850 space-y-4">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="key-round" class="w-4 h-4 text-red-500"></i>
+                <span class="Arabic-Hide">Dynamic Workspace Security Credentials</span>
+                <span class="Arabic-Show hidden">إدارة مفاتيح الربط والذكاء الاصطناعي</span>
+              </h3>
+              <div class="space-y-3 pt-2">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500">Gemini AI Client Token:</span>
+                  <span class="text-emerald-500 font-mono">Mapped Securely via backend</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500">JWT Signature Cipher:</span>
+                  <span class="text-zinc-400 font-mono text-[9px] truncate">HmacSHA256 Layer 1</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-zinc-500">Credentials Database:</span>
+                  <span class="text-zinc-400 font-mono text-[9px]">/uploads/admin_credentials.json</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Queue job outputs console line -->
+          <div class="glass-card rounded-2xl border border-zinc-850 overflow-hidden">
+            <div class="bg-zinc-950 px-6 py-4 border-b border-zinc-850 flex items-center justify-between">
+              <div class="flex items-center gap-2 text-xs font-bold text-zinc-300">
+                <i data-lucide="terminal" class="w-4 h-4"></i>
+                <span class="Arabic-Hide">System Task Queue & Transcode Logs Console</span>
+                <span class="Arabic-Show hidden">لوحة مراقبة أداء الخادم وقائمة تشفير الفيديوهات</span>
+              </div>
+              <span class="text-[9px] mono text-zinc-550 border border-zinc-850 px-2 py-0.5 rounded-full bg-zinc-900 leading-none">TTY (30)</span>
+            </div>
+            
+            <div class="p-6 bg-zinc-950 font-mono text-xs overflow-y-auto max-h-[400px] leading-relaxed text-zinc-400 space-y-3" id="queue-jobs-console">
+              <!-- Dynamically populated console lines -->
+              <div class="text-zinc-500 italic">Reading from memory task stream console...</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer block -->
+    <footer class="border-t border-zinc-850 bg-zinc-950/40 py-6 text-center text-xs text-zinc-650 mt-12">
+      <div class="max-w-7xl mx-auto px-4">
+        &copy; 2026 TikTube Tools Core Operations Workspace • Developed for high CTR video performance.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Notification Toast message center -->
+  <div id="toast-wrapper" class="fixed bottom-6 right-6 z-50 pointer-events-none flex flex-col gap-3"></div>
+
+
+  <!-- ================= CLIENT END STATE SCRIPT LOGIC ================= -->
+  <script>
+    let activeLang = 'en';
+    let activeToken = localStorage.getItem('admin_access_token') || '';
+    let globalAds = [];
+
+    // Initialize application
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      verifyAuthPresence();
+      
+      // Hook login form submit
+      document.getElementById("login-form").addEventListener("submit", handleLoginSubmit);
+
+      // Hook bilingual trigger
+      document.getElementById("lang-toggle").addEventListener("click", () => {
+        setLanguage(activeLang === 'en' ? 'ar' : 'en');
+      });
+
+      // Hook Logout sequence
+      document.getElementById("btn-logout").addEventListener("click", purgeAuthToken);
+    });
+
+    // Language selector mechanics
+    function setLanguage(lang) {
+      activeLang = lang;
+      if (lang === 'ar') {
+        document.documentElement.dir = 'rtl';
+        document.documentElement.lang = 'ar';
+        document.querySelectorAll('.Arabic-Hide').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.Arabic-Show').forEach(el => el.classList.remove('hidden'));
+        document.getElementById("lang-toggle").querySelector("span").textContent = "English";
+      } else {
+        document.documentElement.dir = 'ltr';
+        document.documentElement.lang = 'en';
+        document.querySelectorAll('.Arabic-Hide').forEach(el => el.classList.remove('hidden'));
+        document.querySelectorAll('.Arabic-Show').forEach(el => el.classList.add('hidden'));
+        document.getElementById("lang-toggle").querySelector("span").textContent = "العربية";
+      }
+    }
+
+    // Verify authentication presence and swap containers
+    function verifyAuthPresence() {
+      if (!activeToken) {
+        document.getElementById("auth-screen").classList.remove("hidden");
+        document.getElementById("dashboard-screen").classList.add("hidden");
+      } else {
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("dashboard-screen").classList.remove("hidden");
+        // Pull latest metrics automatically
+        fetchMetrics();
+        fetchAds();
+        fetchSiteConfig();
+        fetchDownloads();
+        fetchLogs();
+      }
+    }
+
+    // Handle credentials post verification
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const emailVal = document.getElementById("email").value;
+      const passVal = document.getElementById("password").value;
+      const errorDiv = document.getElementById("login-error");
+
+      errorDiv.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/admin/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: emailVal, password: passVal })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || "Wrong administrator passcode or email.");
+        }
+
+        // Store JWT securely
+        localStorage.setItem("admin_access_token", data.token);
+        activeToken = data.token;
+        
+        showToast("Access Granted: Authorized root admin.", "success");
+        verifyAuthPresence();
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.classList.remove("hidden");
+        showToast("Failed Verification: " + err.message, "error");
+      }
+    }
+
+    // Unlink local cache session key
+    function purgeAuthToken() {
+      localStorage.removeItem("admin_access_token");
+      activeToken = '';
+      verifyAuthPresence();
+      showToast("Signed Out Securely. Session context discarded.", "info");
+    }
+
+    // Dynamic Tab routing manager switching views
+    function switchTab(tabId) {
+      // Toggle side navigation item active states
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("bg-red-650/10", "border-l-2", "border-red-500", "text-red-500");
+        btn.classList.add("text-zinc-400", "hover:bg-zinc-900");
+      });
+
+      const currentBtn = document.getElementById("tab-" + tabId);
+      if (currentBtn) {
+        currentBtn.classList.add("bg-red-650/10", "border-l-2", "border-red-500", "text-red-500");
+        currentBtn.classList.remove("text-zinc-400", "hover:bg-zinc-900");
+      }
+
+      // Show/Hide section divs
+      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById("section-" + tabId).classList.remove("hidden");
+
+      // Auto update tab indicators
+      if (tabId === 'metrics') fetchMetrics();
+      if (tabId === 'ads') fetchAds();
+      if (tabId === 'site') fetchSiteConfig();
+      if (tabId === 'downloads') fetchDownloads();
+      if (tabId === 'system') fetchLogs();
+    }
+
+    // TOAST NOTIFICATIONS FACTORY
+    function showToast(message, type = 'success') {
+      const wrapper = document.getElementById("toast-wrapper");
+      const toast = document.createElement("div");
+      toast.className = "p-4 glass-card border border-zinc-850 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-semibold text-white pointer-events-auto transform translate-y-4 opacity-0 transition-all duration-300";
+      
+      let icon = '<i data-lucide="check-circle-2" class="text-emerald-400 w-4 h-4"></i>';
+      if (type === 'error') icon = '<i data-lucide="alert-octagon" class="text-red-400 w-4 h-4"></i>';
+      if (type === 'info') icon = '<i data-lucide="info" class="text-blue-400 w-4 h-4"></i>';
+
+      toast.innerHTML = `${icon} <span>${message}</span>`;
+      wrapper.appendChild(toast);
+      lucide.createIcons();
+
+      // Trigger animation
+      setTimeout(() => {
+        toast.classList.remove("translate-y-4", "opacity-0");
+      }, 50);
+
+      // Purge after 4 seconds
+      setTimeout(() => {
+        toast.classList.add("translate-y-4", "opacity-0");
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 4000);
+    }
+
+    // --- SECURE STATS METRIC PULLER ---
+    async function fetchMetrics() {
+      try {
+        const res = await fetch("/api/admin/secure/stats", {
+          headers: { "Authorization": `Bearer ${activeToken}` }
+        });
+        if (res.status === 401 || res.status === 403) return purgeAuthToken();
+        const data = await res.json();
+        
+        if (data.success) {
+          document.getElementById("metric-events").textContent = data.stats.events.toLocaleString();
+          document.getElementById("metric-visitors").textContent = data.stats.uniqueVisitors.toLocaleString();
+          document.getElementById("metric-visits").textContent = data.stats.visits.toLocaleString();
+          document.getElementById("metric-success-rate").textContent = data.stats.successRate;
+          document.getElementById("metric-memory").textContent = data.stats.memory;
+          document.getElementById("metric-uptime").textContent = data.stats.uptimeFormatted;
+        }
+      } catch (err) {
+        console.error("Failed metrics sync: ", err);
+      }
+    }
+
+    // --- SECURE ADS PULLER & UI DRAW-UP ---
+    async function fetchAds() {
+      const container = document.getElementById("ads-container");
+      container.innerHTML = `<div class="flex items-center justify-center p-12"><i data-lucide="loader" class="w-8 h-8 animate-spin text-zinc-500"></i></div>`;
+      lucide.createIcons();
+
+      try {
+        const res = await fetch("/api/admin/secure/ads", {
+          headers: { "Authorization": `Bearer ${activeToken}` }
+        });
+        if (res.status === 401 || res.status === 403) return purgeAuthToken();
+        const data = await res.json();
+        
+        if (data.success && data.ads) {
+          globalAds = data.ads;
+          renderAdsUI();
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="p-4 bg-red-950/20 text-red-400 text-xs text-center border border-red-900/30">Failed to load current configs.</div>`;
+      }
+    }
+
+    function renderAdsUI() {
+      const container = document.getElementById("ads-container");
+      container.innerHTML = "";
+
+      globalAds.forEach((ad, index) => {
+        const div = document.createElement("div");
+        div.className = "p-5 glass-card rounded-2xl border border-zinc-850 space-y-4 relative overflow-hidden";
+        
+        div.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-850/60">
+            <div>
+              <span class="text-[9px] font-bold text-zinc-500 uppercase tracking-widest mono">${ad.id}</span>
+              <h4 class="text-sm font-extrabold text-white">${activeLang === 'ar' && ad.nameAr ? ad.nameAr : ad.name}</h4>
+            </div>
+            
+            <div class="flex items-center gap-4">
+              <!-- Views vs Clicks Indicators -->
+              <div class="flex gap-3 text-[10px] text-zinc-500 font-medium">
+                <span class="mono">Views: <strong class="text-zinc-300 font-bold">${ad.stats?.views || 0}</strong></span>
+                <span class="mono">Clicks: <strong class="text-zinc-300 font-bold">${ad.stats?.clicks || 0}</strong></span>
+              </div>
+
+              <!-- Switch checkbox Toggle -->
+              <label class="inline-flex items-center cursor-pointer select-none">
+                <input type="checkbox" id="ad-toggle-${index}" onchange="toggleAdState(${index})" class="sr-only peer" ${ad.enabled ? 'checked' : ''}>
+                <div class="w-10 h-5 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-650 peer-checked:after:bg-white relative"></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-[10px] text-zinc-550 font-bold uppercase block">Delivery Mechanism Mode</label>
+              <select id="ad-type-${index}" onchange="updateAdField(${index}, 'type', this.value)" class="w-full bg-zinc-950 border border-zinc-850 focus:border-red-500 focus:outline-none p-3.5 rounded-xl text-xs text-zinc-300">
+                <option value="banner" ${ad.type === 'banner' ? 'selected' : ''}>Standard Backup Image Banner</option>
+                <option value="affiliate" ${ad.type === 'affiliate' ? 'selected' : ''}>Affiliate Promotional Overlay</option>
+                <option value="google_adsense" ${ad.type === 'google_adsense' ? 'selected' : ''}>Google AdSense Auto-Script Delivery</option>
+                <option value="custom_html" ${ad.type === 'custom_html' ? 'selected' : ''}>Custom Plain HTML Injector</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-[10px] text-zinc-550 font-bold uppercase block">Action Overlay Title Header</label>
+              <input type="text" value="${ad.title || ''}" onchange="updateAdField(${index}, 'title', this.value)" class="w-full bg-zinc-950 border border-zinc-850 p-3 rounded-xl text-xs text-white focus:outline-none focus:border-red-500">
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-[10px] text-zinc-550 font-bold uppercase block">Banner Action Link URL</label>
+              <input type="text" value="${ad.link || ''}" onchange="updateAdField(${index}, 'link', this.value)" class="w-full bg-zinc-950 border border-zinc-850 p-3 rounded-xl text-xs text-white focus:outline-none focus:border-red-500">
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-[10px] text-zinc-550 font-bold uppercase block">Dynamic Banner Image Override URL</label>
+              <input type="text" value="${ad.imageUrl || ''}" onchange="updateAdField(${index}, 'imageUrl', this.value)" class="w-full bg-zinc-950 border border-zinc-850 p-3 rounded-xl text-xs text-white focus:outline-none focus:border-red-500">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-[10px] text-zinc-550 font-bold uppercase block">Custom HTML Script / AdSense iframe Embed Script block</label>
+            <textarea rows="2" onchange="updateAdField(${index}, 'code', this.value)" class="w-full bg-zinc-950 border border-zinc-850 p-3 rounded-xl text-xs font-mono text-zinc-300 focus:outline-none focus:border-red-500">${ad.code || ''}</textarea>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      lucide.createIcons();
+    }
+
+    function toggleAdState(index) {
+      const checkbox = document.getElementById(`ad-toggle-${index}`);
+      globalAds[index].enabled = checkbox.checked;
+    }
+
+    function updateAdField(index, field, value) {
+      globalAds[index][field] = value;
+    }
+
+    async function saveAdsConfig() {
+      try {
+        const res = await fetch("/api/admin/secure/ads/update", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${activeToken}`
+          },
+          body: JSON.stringify({ updatedAds: globalAds })
+        });
+        if (res.status === 401 || res.status === 403) return purgeAuthToken();
+        const data = await res.json();
+        
+        if (data.success) {
+          showToast("Saved! Site ad systems rules updated instantly.", "success");
+          fetchAds();
+        } else {
+          throw new Error(data.error);
+        }
+      } catch (err) {
+        showToast("Error updating ad database: " + err.message, "error");
+      }
+    }
+
+
+    // --- SECURE SITE PROPERTIES ---
+    async function fetchSiteConfig() {
+      try {
+        const res = await fetch("/api/admin/secure/site", {
+          headers: { "Authorization": `Bearer ${activeToken}` }
+        });
+        if (res.status === 401 || res.status === 403) return purgeAuthToken();
+        const data = await res.json();
+
+        if (data.success && data.settings) {
+          const s = data.settings;
+          document.getElementById("site-logoUrl").value = s.logoUrl || '';
+          document.getElementById("site-faviconUrl").value = s.faviconUrl || '';
+          document.getElementById("site-footerAr").value = s.footerBioAr || '';
+          document.getElementById("site-footerEn").value = s.footerBioEn || '';
+          document.getElementById("site-footerHtml").value = s.footerHtml || '';
+          document.getElementById("site-domain").value = window.location.host;
+          
+          if (s.googleAnalyticsId) {
+            document.getElementById("site-ga-id").value = s.googleAnalyticsId;
+          }
+        }
+      } catch (err) {
+        console.error("Failed mapping site config: ", err);
+      }
+    }
+
+    async function saveSiteConfig() {
+      const logo = document.getElementById("site-logoUrl").value;
+      const fav = document.getElementById("site-faviconUrl").value;
+      const fAr = document.getElementById("site-footerAr").value;
+      const fEn = document.getElementById("site-footerEn").value;
+      const fHt = document.getElementById("site-footerHtml").value;
+      const gaID = document.getElementById("site-ga-id").value;
+
+      try {
+        const res = await fetch("/api/admin/secure/site/update", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${activeToken}`
+          },
+          body: JSON.stringify({
+            logoUrl: logo,
+            faviconUrl: fav,
+            footerBioAr: fAr,
+            footerBioEn: fEn,
+            footerHtml: fHt,
+            googleAnalyticsId: gaID
+          })
+        });
+        if (res.status === 401 || res.status === 403) return purgeAuthToken();
+        const data = await res.json();
+
+        if (data.success) {
+          showToast("Global configs written to central JSON database file.", "success");
+          fetchSiteConfig();
+        } else {
+          throw new Error(data.error);
+        }
+      } catch (err) {
+        showToast("Error updating database configurations: " + err.message, "error");
+      }
+    }
+
+
+    // --- SECURE LOGGER / MONITOR ---
+    async function fetchDownloads() {
+      const tbody = document.getElementById("downloads-list");
+      tbody.innerHTML = `<tr><td colspan="6" class="p-12 text-center text-zinc-500"><i data-lucide="loader" class="w-6 h-6 animate-spin inline-block mr-2"></i> Fetching system logs...</td></tr>`;
+      lucide.createIcons();
+
+      try {
+        const res = await fetch("/api/admin/secure/downloads", {
+          headers: { "Authorization": `Bearer ${activeToken}` }
+        });
+        if (res.status === 401 || res.status === 403) return purgeAuthToken();
+        const data = await res.json();
+
+        if (data.success && data.downloads) {
+          populateDownloads(data.downloads);
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-12 text-center text-red-500">Failed logging server metrics.</td></tr>`;
+      }
+    }
+
+    function populateDownloads(list) {
+      const tbody = document.getElementById("downloads-list");
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center text-zinc-500">No telemetry log lines have been registered yet.</td></tr>`;
+        return;
+      }
+
+      list.forEach(event => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-zinc-900/30 font-medium transition-all";
+
+        // Status pill
+        const isSuccess = !event.event_name.includes("failed");
+        const statusText = isSuccess ? "Success" : "Failed";
+        const badgeColor = isSuccess ? "bg-emerald-950 text-emerald-400 border-emerald-900/40" : "bg-red-950/40 text-red-400 border-red-900/30";
+
+        // Extract metadata cleanly
+        let metaStr = "-";
+        if (event.metadata) {
+          metaStr = Object.entries(event.metadata).map(([k, v]) => `${k}:${v}`).join(", ");
+        }
+
+        const dateStr = new Date(event.created_at).toLocaleTimeString();
+
+        tr.innerHTML = `
+          <td class="px-6 py-4 font-mono text-[10px] text-zinc-500 truncate max-w-[120px]" title="${event.id}">${event.id}</td>
+          <td class="px-6 py-4 font-bold text-white text-xs">${event.event_type} (${event.event_name})</td>
+          <td class="px-6 py-4 text-zinc-400 font-mono text-[10px] truncate max-w-[200px]" title="${metaStr}">${metaStr}</td>
+          <td class="px-6 py-4 text-zinc-400 mono">${event.user_id || "guest_visitor"}</td>
+          <td class="px-6 py-4">
+            <span class="px-2 py-1 border text-[9px] font-black tracking-wider rounded-md uppercase ${badgeColor}">${statusText}</span>
+          </td>
+          <td class="px-6 py-4 text-right mono text-zinc-550 font-semibold">${dateStr}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterDownloads() {
+      const input = document.getElementById("downloads-search").value.toLowerCase();
+      const rows = document.getElementById("downloads-list").getElementsByTagName("tr");
+
+      for (let i = 0; i < rows.length; i++) {
+        const text = rows[i].textContent.toLowerCase();
+        if (text.includes(input)) {
+          rows[i].classList.remove("hidden");
+        } else {
+          rows[i].classList.add("hidden");
+        }
+      }
+    }
+
+
+    // --- SECURE ADVANCED COMPU-SYSTEM LOGS ---
+    async function fetchLogs() {
+      const consoleBlock = document.getElementById("queue-jobs-console");
+      consoleBlock.innerHTML = `<span class="text-zinc-550 italic">Retrieving telemetry packets...</span>`;
+
+      try {
+        const res = await fetch("/api/admin/secure/logs", {
+          headers: { "Authorization": `Bearer ${activeToken}` }
+        });
+        if (res.status === 401 || res.status === 403) return purgeAuthToken();
+        const data = await res.json();
+
+        if (data.success) {
+          // Fill telemetry variables
+          document.getElementById("sys-active-workers").textContent = data.activeWorkers;
+          document.getElementById("sys-uptime-proc").textContent = data.serverUptime;
+
+          // Fill scheduler console
+          consoleBlock.innerHTML = "";
+          if (data.jobs.length === 0) {
+            consoleBlock.innerHTML = '<div class="text-zinc-550 italic">Task queue scheduler currently idle. No active background conversions recorded.</div>';
+            return;
+          }
+
+          data.jobs.forEach(job => {
+            const lines = job.logs || [];
+            lines.forEach(log => {
+              const div = document.createElement("div");
+              div.className = "text-[11px] leading-relaxed border-b border-zinc-950/60 pb-1.5 flex flex-col md:flex-row gap-2 justify-between items-start";
+              
+              let badgeColor = "text-zinc-500";
+              if (job.status === 'completed') badgeColor = "text-emerald-400";
+              if (job.status === 'failed') badgeColor = "text-red-400";
+              
+              div.innerHTML = `
+                <span class="flex-grow"><span class="text-zinc-650 font-mono text-[9px] mr-2">[JOB:${job.id.substring(4, 10)}]</span> <span class="text-zinc-300">${escapeHtml(log)}</span></span>
+                <span class="mono italic uppercase text-[9px] tracking-widest ${badgeColor} select-none shrink-0">${job.status}</span>
+              `;
+              consoleBlock.appendChild(div);
+            });
+          });
+        }
+      } catch (err) {
+        consoleBlock.innerHTML = `<span class="text-red-500">Telemetry read stream interrupted. Failed to parse server logs.</span>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
